@@ -1,0 +1,232 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OHO! · 高保真原型</title>
+<style>
+:root{color-scheme:dark;--bg:#111210;--surface:#191b18;--border:#30332e;--text:#e8eae5;--muted:#8d9287;--accent:#dbe3d4}
+*{box-sizing:border-box}body{margin:0;color:var(--text);background:var(--bg);font-family:Inter,-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;min-height:100vh}button{font:inherit;cursor:pointer;color:inherit}button:focus-visible{outline:2px solid #c6d1bd;outline-offset:4px}header{max-width:1200px;margin:auto;padding:35px 40px 22px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #252822}.brand{font-size:27px;letter-spacing:-.09em;font-weight:800}.brand small{font-size:13px;letter-spacing:0;font-weight:400;color:#94998e;margin-left:12px}.header-meta{font:11px ui-monospace,monospace;letter-spacing:.06em;color:#858b80}
+main{max-width:1200px;margin:auto;padding:42px 40px 60px}.hero{display:grid;grid-template-columns:minmax(290px,400px) minmax(230px,1fr);gap:clamp(35px,8vw,100px);align-items:center;max-width:890px;margin:0 auto 64px}.hardware{padding:9px;background:#262824;border:1px solid #3a3c36;border-radius:26px;box-shadow:0 30px 75px #0007,inset 0 1px 1px #ffffff10}.display{aspect-ratio:3/4;position:relative;overflow:hidden;border-radius:18px;background:#0a0b0a;border:1px solid #363a32}.display canvas,.display iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}.display [hidden]{display:none!important}.measurement{color:#80867a;font:11px ui-monospace,monospace;display:flex;justify-content:space-between;margin:12px 5px}.control-title{font-size:34px;font-weight:500;letter-spacing:-.045em;margin:0 0 10px;line-height:1.2}.explain{color:#9da397;font-size:14px;line-height:1.75;min-height:51px;margin:0 0 22px}.action{width:100%;border:0;background:var(--accent);color:#1c211a;border-radius:9px;min-height:46px;font-weight:650;transition:.2s}.action:hover{background:#f1f4ee}.secondary{display:flex;gap:9px;margin-top:10px}.secondary button{flex:1;min-height:41px;border:1px solid #353a31;background:#1b1e18;border-radius:8px;color:#c4c9bd;font-size:13px}.secondary button:hover{background:#2a2e25}.secondary button:disabled{opacity:.35;cursor:default}.mode{margin:23px 0 0;display:flex;align-items:center;gap:5px;padding:3px;border:1px solid var(--border);border-radius:8px;background:#191b18}.mode span{font-size:12px;color:var(--muted);padding:0 10px;flex:1}.mode button{min-width:68px;border:0;padding:7px 11px;background:transparent;border-radius:5px;color:#9da397;font-size:12px}.mode button[aria-pressed=true]{background:#353b31;color:#f5f5ef}
+.info{font-size:12px;color:#80877a;margin-top:17px;line-height:1.65}.gallery-head{display:flex;justify-content:space-between;align-items:end;margin:0 0 18px}.gallery-head h2{font-size:21px;letter-spacing:-.04em;margin:0;font-weight:550}.gallery-head span{font:11px ui-monospace,monospace;color:#858d7d}.gallery{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px 14px}.tile{background:none;border:0;text-align:left;padding:0;min-width:0}.tile .mini{display:block;width:100%;aspect-ratio:3/4;border:1px solid #33372e;background:#0a0b0a;border-radius:11px;overflow:hidden;transition:.2s}.tile:hover .mini{border-color:#858e79;transform:translateY(-2px)}.tile.active .mini{border-color:#c8d3bd;box-shadow:0 0 0 1px #c8d3bd}.tile canvas{display:block;width:100%;height:100%}.tile .name{display:flex;justify-content:space-between;align-items:center;margin:9px 2px 0;font-size:13px;color:#b9c0b3}.tile.active .name{color:#f0f1eb}.tile .name i{font-style:normal;font-size:10px;color:#757e6f}
+@media(max-width:850px){header,main{padding-left:24px;padding-right:24px}.gallery{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:620px){header{padding-top:22px}.header-meta{font-size:9px}.hero{grid-template-columns:1fr;gap:23px;margin-bottom:42px}.device-wrap{width:min(100%,340px);margin:auto}.controls{max-width:360px;width:100%;margin:auto}.control-title{font-size:27px}.explain{min-height:0}.gallery{grid-template-columns:repeat(2,minmax(0,1fr))}.gallery-head h2{font-size:19px}main{padding-top:25px}}
+</style></head><body>
+<header><div class="brand">OHO! <small>哦吼</small></div><div class="header-meta">240 × 320 &nbsp; / &nbsp; LENORMAND</div></header>
+<main>
+<section class="hero"><div class="device-wrap"><div class="hardware"><div class="display" id="display"><canvas id="liveCanvas"></canvas><iframe id="voiceFrame" title="语音转写动画" hidden sandbox="allow-scripts"></iframe></div></div><div class="measurement"><span>OHO! / DISPLAY</span><span>2.0 INCH</span></div></div>
+<div class="controls"><h1 class="control-title" id="title">待机</h1><p class="explain" id="description"></p><button id="primary" class="action"></button><div class="secondary"><button id="back">返回首页</button><button id="shake">模拟摇一摇</button></div><div class="mode"><span>声波模式</span><button id="dots" aria-pressed="true">点阵</button><button id="ascii" aria-pressed="false">ASCII</button></div><p class="info">交互为本地模拟：抽牌由程序随机生成；语音及解读为示例，尚未连接 ESP32 或 AI 服务。</p></div></section>
+<div class="gallery-head"><h2>完整界面</h2><span>点击预览任意状态</span></div><div class="gallery" id="gallery"></div>
+</main>
+<script>
+const W=240,H=320,COL={bg:'#0a0b0a',ink:'#e4e6df',dim:'#777d70',mid:'#a1a69a',line:'#262a24',faint:'#191d18'};
+const FONT='"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif', MONO='ui-monospace, SFMono-Regular, Consolas, monospace';
+const states=[
+['idle','待机','时间与连接状态常驻；按键查看每日指引。','查看每日指引'],
+['daily','每日指引','每日单牌、幸运色和简短行动提示。','开始提问'],
+['listen','语音聆听','点阵声波随模拟语音起伏，粒子沿字形聚合为实时转写。','结束录音'],
+['ready','确认问题','保留本轮问题，等待按键或摇一摇触发三牌抽取。','抽取三张牌'],
+['shuffle','洗牌','点阵卡片交叠、重组；程序独立抽取三张不重复的牌。','立即揭牌'],
+['reveal','三牌揭示','依序揭开三张雷诺曼牌；牌序在本轮保持固定。','查看解读'],
+['thinking','正在解读','粒子收束为呼吸式环形，表示正在组织解读。','查看结果'],
+['reading','AI 解读','粒子逐字凝成解读。点击任意牌面或「切换牌义」查看该牌；点击组合返回整体。','继续追问'],
+['followup','连续追问','保留同一组三张牌，继续围绕它提问。','结束录音'],
+['offline','连接异常','明确提示连接状态；恢复后回到中断前的界面。','重新连接']
+];
+const deck=[
+['骑士','消息、行动','M8 25L13 14 18 11 24 13 27 9 35 13 33 21 27 24 31 36 22 36 20 28 14 36 8 36 M20 13L18 20 29 20 M33 13L36 16'],
+['四叶草','机会、轻松','M24 26C7 29 7 10 19 14C23 5 33 8 32 16C44 16 42 30 30 29C34 42 20 43 20 30L15 39'],
+['船','远行、变化','M7 30L41 30 34 39 15 39Z M24 8L24 28 M23 10L10 27 23 27 M27 14L38 27 27 27 M7 43Q13 40 19 43T31 43T43 43'],
+['房屋','稳定、家庭','M7 23L24 9 41 23 M12 22V40H36V22 M20 40V29H28V40 M15 25H19V29H15Z M30 25H34V29H30Z'],
+['树','成长、长期','M24 40V20 M14 41H34 M24 31L13 22 M24 27L34 17 M11 24C3 13 13 7 21 11C27 2 42 9 39 21C46 30 31 36 24 29C17 35 7 31 11 24Z'],
+['云','不确定、困惑','M8 30C3 21 13 16 17 19C14 7 31 6 34 18C45 15 46 31 37 33H13Z M10 38H36'],
+['蛇','复杂、迂回','M12 39C4 21 38 43 33 26C29 15 9 31 12 13C14 4 28 9 28 14L34 16 M28 13L30 10'],
+['棺材','结束、停止','M18 7H30L39 17 32 42H16L9 17Z M24 14V32 M19 21H29'],
+['花束','欣喜、赠予','M24 41L13 18 M24 41L35 18 M24 41L24 13 M12 18L7 10 14 8 17 14 22 10 19 19Z M27 13L22 6 28 4 32 9 36 6 35 15Z M31 20L35 12 42 13 41 21Z M18 32L30 32'],
+['镰刀','切断、快速','M9 40L34 13 M31 8C42 5 45 15 35 23L27 20C37 16 39 12 31 8Z'],
+['鞭子','争论、重复','M15 41L23 23C43 16 43 3 32 7C19 10 32 25 12 19 M10 35L17 40'],
+['鸟','沟通、忙碌','M8 29Q14 12 23 23L29 19 24 28Q18 37 8 29Z M23 23L29 24 M25 16Q34 6 39 15L45 12 41 20Q33 25 25 16Z'],
+['孩子','开始、纯真','M24 7A6 6 0 1 0 24 19A6 6 0 1 0 24 7 M24 20L24 32 17 41 M24 32L31 41 M13 25L24 21 35 25'],
+['狐狸','谨慎、策略','M8 9L19 16 29 16 40 9 37 31 24 41 11 31Z M14 25L20 29 M34 25L28 29 M22 35H26'],
+['熊','力量、资源','M12 14A6 6 0 1 1 20 9 M28 9A6 6 0 1 1 36 14 M24 10C6 10 5 36 24 39C43 36 42 10 24 10 M19 24H20 M28 24H29 M19 32Q24 26 29 32'],
+['星星','方向、希望','M24 5L29 18 43 19 32 28 36 42 24 34 12 42 16 28 5 19 19 18Z'],
+['鹳','转变、改善','M9 37L23 22 30 29 36 14 43 13 36 16 M23 22C10 9 9 27 21 31 M30 29L25 43 M32 31L35 43'],
+['狗','信任、支持','M14 13L7 12 10 30 16 27 M34 13L41 12 38 30 32 27 M14 14Q24 7 34 14V32Q24 43 14 32Z M19 23H20 M28 23H29 M21 31H27'],
+['塔','机构、界限','M15 41V14H33V41 M12 14H36V8H31V12H26V8H22V12H17V8H12Z M22 41V32H26V41 M20 20H23 M27 20H30 M19 26H29'],
+['花园','社交、公共','M7 41H41 M12 40V25H36V40 M24 25V8 M14 15C6 6 16 4 24 12C32 4 42 6 34 15L24 22Z M18 29V40 M30 29V40'],
+['山','阻碍、等待','M5 40L21 12 29 25 34 18 44 40Z M15 23L21 12 27 23 22 20 19 24'],
+['道路','选择、分岔','M21 43L21 27 8 10 M27 43L27 27 40 10 M21 27L27 27 M7 17L8 10 15 11 M33 11L40 10 41 17'],
+['老鼠','消耗、焦虑','M13 19A6 6 0 1 1 23 15 M23 15Q38 13 41 29L29 36Q12 39 10 28Z M32 24H33 M41 29L45 30 M10 28Q2 25 5 17'],
+['心','情感、喜欢','M24 39C18 33 4 24 7 15C10 6 20 8 24 16C28 8 38 6 41 15C44 24 30 33 24 39Z'],
+['戒指','承诺、循环','M24 10A16 16 0 1 0 24 42A16 16 0 1 0 24 10 M24 15A11 11 0 1 0 24 37A11 11 0 1 0 24 15 M18 10L20 5H28L30 10'],
+['书','知识、未知','M24 13Q15 7 7 11V36Q15 32 24 38Q33 32 41 36V11Q33 7 24 13Z M24 13V38 M12 17L19 18 M12 23L19 24 M29 18L36 17 M29 24L36 23'],
+['信件','通知、文件','M6 13H42V36H6Z M6 14L24 27 42 14 M6 36L18 23 M42 36L30 23'],
+['男人','男性、行动者','M24 6A7 7 0 1 0 24 20A7 7 0 1 0 24 6 M11 42V32Q24 19 37 32V42Z M20 29L24 34 28 29'],
+['女人','女性、关系者','M24 6A7 7 0 1 0 24 20A7 7 0 1 0 24 6 M24 22L12 42H36Z M17 31L24 34 31 31'],
+['百合','平和、成熟','M24 42V22 M24 26C7 28 5 13 10 9C14 15 18 11 24 23C19 8 25 4 29 7C33 12 26 19 24 23C36 12 41 9 41 17C41 26 32 29 24 26 M24 34L14 30'],
+['太阳','清晰、活力','M24 12A12 12 0 1 0 24 36A12 12 0 1 0 24 12 M24 3V8 M24 40V45 M3 24H8 M40 24H45 M9 9L13 13 M35 35L39 39 M9 39L13 35 M35 13L39 9'],
+['月亮','感受、认可','M32 7C9 4 5 34 25 42C33 44 40 39 42 34C23 41 13 17 32 7Z M37 9V17 M33 13H41'],
+['钥匙','答案、解决','M15 7A10 10 0 1 0 15 27A10 10 0 1 0 15 7 M15 12A5 5 0 1 0 15 22A5 5 0 1 0 15 12 M22 24L40 42 M30 32L35 27 M35 37L40 32'],
+['鱼','流动、资源','M6 24Q19 7 34 24Q19 41 6 24Z M34 24L43 13V35Z M14 22H15 M22 14Q17 24 22 34'],
+['锚','稳定、坚持','M24 6A5 5 0 1 0 24 16A5 5 0 1 0 24 6 M24 16V41 M15 22H33 M6 28Q6 41 24 41Q42 41 42 28 M6 28L12 30 M42 28L36 30'],
+['十字架','负担、责任','M20 6H28V17H39V25H28V42H20V25H9V17H20Z']
+].map(([name,meaning,path],i)=>({id:i+1,name,meaning,path}));
+const $=s=>document.getElementById(s), pad=n=>String(n).padStart(2,'0'), sample=[deck[0],deck[26],deck[32]];
+const question='最近的求职机会怎么样？', followQuestion='接下来我可以做些什么？';
+let state='idle',started=performance.now(),mode='dots',drawn=sample.slice(),revealed=3,round=0,offlineFrom='idle',voiceFinished=false,voiceFrame=$('voiceFrame'),readingIndex=-1,readingSince=0;
+const masks=new Map(), mask=document.createElement('canvas');mask.width=96;mask.height=96;const mx=mask.getContext('2d',{willReadFrequently:true});
+function points(card){if(masks.has(card.id))return masks.get(card.id);mx.setTransform(2,0,0,2,0,0);mx.clearRect(0,0,48,48);mx.strokeStyle='#fff';mx.lineWidth=2;mx.lineCap='round';mx.lineJoin='round';mx.stroke(new Path2D(card.path));let im=mx.getImageData(0,0,96,96).data,pts=[];for(let y=1;y<48;y+=1.8)for(let x=1;x<48;x+=1.8)if(im[(Math.floor(y*2)*96+Math.floor(x*2))*4+3]>90)pts.push([x/48,y/48]);masks.set(card.id,pts);return pts}
+function dot(g,x,y,r=.65,alpha=1,color='#e4e6df'){g.globalAlpha=alpha;g.fillStyle=color;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill();g.globalAlpha=1}
+function icon(g,card,x,y,size,alpha=1){for(const [u,v] of points(card))dot(g,x+u*size,y+v*size,Math.max(.45,size/88),alpha)}
+function txt(g,v,x,y,size=12,color=COL.ink,align='left',weight=400,mono=false){g.font=weight+' '+size+'px '+(mono?MONO:FONT);g.textAlign=align;g.textBaseline='alphabetic';g.fillStyle=color;g.fillText(v,x,y)}
+function line(g,x,y,x2,y2,color=COL.line){g.strokeStyle=color;g.lineWidth=.65;g.beginPath();g.moveTo(x,y);g.lineTo(x2,y2);g.stroke()}
+function rect(g,x,y,w,h,r=5,fill=null,stroke=null){g.beginPath();g.roundRect(x,y,w,h,r);if(fill){g.fillStyle=fill;g.fill()}if(stroke){g.lineWidth=.7;g.strokeStyle=stroke;g.stroke()}}
+function wrap(g,v,x,y,width,size=12,lh=19,color=COL.ink,max=4){g.font='400 '+size+'px '+FONT;let rows=[],s='';for(const ch of v){if(g.measureText(s+ch).width>width&&s){rows.push(s);s=''}s+=ch}if(s)rows.push(s);rows.slice(0,max).forEach((r,i)=>txt(g,r,x,y+i*lh,size,color));return y+Math.min(rows.length,max)*lh}
+function status(g,tag,t,offline=false){txt(g,'OHO!',15,23,13,COL.ink,'left',800,true);dot(g,182,19,1.6,1,offline?'#777d70':'#dfe6d8');txt(g,tag,225,23,9,COL.mid,'right',500,true)}
+function footer(g,a,b=''){line(g,16,288,224,288);txt(g,a,16,307,10,COL.mid);if(b)txt(g,b,224,307,9,COL.dim,'right')}
+function label(g,s,y=52){txt(g,s,16,y,10,COL.mid)}
+function card(g,c,x,y,w,h,face=true,angle=0){g.save();g.translate(x+w/2,y+h/2);g.rotate(angle);g.translate(-w/2,-h/2);rect(g,0,0,w,h,4,'#10130f','#484f43');rect(g,3,3,w-6,h-6,2,null,'#262e24');if(face){txt(g,pad(c.id),6,12,8,COL.mid,'left',400,true);const size=Math.min(w-10,h-23);icon(g,c,(w-size)/2,(h-size)/2-1,size,.9);txt(g,c.name,w/2,h-8,9,COL.ink,'center')}else{for(let i=0;i<8;i++){let a=i*Math.PI/4;dot(g,w/2+Math.cos(a)*10,h/2+Math.sin(a)*10,.8,.9)}dot(g,w/2,h/2,1.4,.95);for(let j=7;j<h-4;j+=5){dot(g,7,j,.45,.35);dot(g,w-7,j,.45,.35)}}g.restore()}
+function ring(g,x,y,t,style='idle'){for(let i=0;i<104;i++){let a=i/104*Math.PI*2;let rr=style==='idle'?32+3*Math.sin(a*3+t*.8):24+5*Math.sin(a*3-t*1.6);let m=.20+.70*Math.pow((Math.sin(a*2-t*2)+1)/2,2);dot(g,x+Math.cos(a)*rr,y+Math.sin(a)*rr,.45+m*.58,m);if(i%3===0)dot(g,x+Math.cos(a)*(rr+9),y+Math.sin(a)*(rr+9),.40,m*.42)}}
+function wave(g,t,mode='dots',base=249){let peak=120+Math.sin(t*.83)*16;const a=.34+.40*(Math.sin(t*2.5)+1)/2;for(let i=0;i<79;i++){let x=11+i*2.8,u=(x-peak)/102,ht=2+(45+48*a)*Math.exp(-u*u/.11)+15*Math.exp(-((u+.5)**2)/.06)+4*Math.sin(i*.7+t*7);for(let j=0;j<Math.max(1,ht/2.8);j++){let y=base-j*2.8,n=(Math.sin(i*31.7+j*57.3+Math.floor(t*8)*.1)+1)/2,v=(.16+.75*n)*Math.min(1,ht/17);if(mode==='ascii')txt(g,'.:+*#@%x'[Math.floor(n*7)],x,y,3.1,'rgba(235,238,229,'+v+')','center',400,true);else dot(g,x,y,.35+.7*n,v)}}}
+function axes(g,x,y){for(let i=0;i<16;i++){let a=i*Math.PI/8;dot(g,x+Math.cos(a)*36,y+Math.sin(a)*36,.6,.52)}}
+const today=new Date(),dayText=pad(today.getMonth()+1)+'.'+pad(today.getDate()),daily=deck[1]; 
+
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp01=x=>Math.max(0,Math.min(1,x)),ease=x=>{x=clamp01(x);return x*x*(3-2*x)};
+const noise=n=>{const v=Math.sin(n*127.1+311.7)*43758.5453123;return v-Math.floor(v)};
+const digitGrid={
+'0':['01110','11011','11011','11011','11011','11011','01110'],
+'1':['00100','01100','00100','00100','00100','00100','01110'],
+'2':['01110','10001','00001','00010','00100','01000','11111'],
+'3':['11110','00001','00001','01110','00001','00001','11110'],
+'4':['00010','00110','01010','10010','11111','00010','00010'],
+'5':['11111','10000','10000','11110','00001','00001','11110'],
+'6':['00110','01000','10000','11110','10001','10001','01110'],
+'7':['11111','00001','00010','00100','01000','01000','01000'],
+'8':['01110','10001','10001','01110','10001','10001','01110'],
+'9':['01110','10001','10001','01111','00001','00010','01100'],
+':':['0','0','1','0','1','0','0'],'.':['0','0','0','0','0','0','1']};
+const clockState={date:'',time:'',oldDate:'',oldTime:'',dateAt:0,timeAt:0};
+function matrixPoints(ch,x,y,pitch){const grid=digitGrid[ch]||digitGrid['0'];let pts=[];grid.forEach((r,j)=>[...r].forEach((v,i)=>{if(v==='1')pts.push({x:x+i*pitch,y:y+j*pitch})}));return pts}
+function matrixText(g,value,previous,y,pitch,age,t,small=false){
+ let units=[...value].reduce((n,c)=>n+(digitGrid[c]?.[0].length||5)+1.5,0)-1.5;
+ let x=120-units*pitch/2,baseAlpha=small?.7:1;
+ [...value].forEach((ch,i)=>{
+ const width=(digitGrid[ch]?.[0].length||5),target=matrixPoints(ch,x,y,pitch),oldCh=previous[i],from=oldCh?matrixPoints(oldCh,x,y,pitch):[];
+ const changed=ch!==oldCh;let alpha=ch===':'?.72+.28*Math.sin(t*2.2):1;
+ target.forEach((p,j)=>{
+   let r=noise(i*371+j*19+7),a=changed?ease((age-(r*.19+i*.045))/.72):1;
+   let source=from.length?from[Math.floor(r*from.length)]:{x:p.x+(r-.5)*36,y:p.y+(small?14:32)+noise(j*19+i)*22};
+   if(reduceMotion)a=1;
+   const px=source.x+(p.x-source.x)*a+Math.sin(Math.PI*a)*(r-.5)*16,py=source.y+(p.y-source.y)*a;
+   dot(g,px,py,pitch*(small?.25:.28)*(.65+.35*a),baseAlpha*alpha*(.15+.85*a));
+ });
+ if(changed&&from.length&&age<.55&&!reduceMotion){const f=ease(age/.55);for(const p of from)dot(g,p.x,p.y,pitch*.22,baseAlpha*.3*(1-f))}
+ x+=(width+1.5)*pitch;
+ });
+}
+function idleClock(g,t,preview){
+ const now=new Date(),date=pad(now.getMonth()+1)+'.'+pad(now.getDate()),time=pad(now.getHours())+':'+pad(now.getMinutes());
+ if(!preview){if(date!==clockState.date){clockState.oldDate=clockState.date;clockState.date=date;clockState.dateAt=t}if(time!==clockState.time){clockState.oldTime=clockState.time;clockState.time=time;clockState.timeAt=t}}
+ matrixText(g,date,preview?date:clockState.oldDate,66,2.05,preview?2:t-clockState.dateAt,t,true);
+ matrixText(g,time,preview?time:clockState.oldTime,95,5.95,preview?2:t-clockState.timeAt,t);
+ // Quiet ambient dot field. No icon or face: the clock is the focus.
+ for(let i=0;i<56;i++){const x=19+i*3.65,u=(x-120)/105;const env=Math.exp(-u*u*3.3),h=1+3.7*env*(.6+.4*Math.sin(t*.8+i*.37));for(let j=0;j<h;j++){const y=203+j*3.2+Math.sin(i*.24+t*.9)*5*env;dot(g,x,y,.45+.18*env,(.11+.39*env)*(j===0?.9:.58))}}
+}
+const glyphMask=document.createElement('canvas'), gm=glyphMask.getContext('2d',{willReadFrequently:true}), glyphCache=new Map(), textCache=new Map();
+function glyphDots(ch,size){
+ const key=ch+size;if(glyphCache.has(key))return glyphCache.get(key);
+ const scale=4,w=Math.ceil((size+6)*scale),h=Math.ceil(size*1.8*scale);glyphMask.width=w;glyphMask.height=h;gm.setTransform(scale,0,0,scale,0,0);gm.font='400 '+size+'px '+FONT;gm.fillStyle='#fff';gm.textBaseline='alphabetic';gm.fillText(ch,3,size*1.2);
+ const rgba=gm.getImageData(0,0,w,h).data,pts=[];
+ for(let y=1;y<h/scale;y+=1.45)for(let x=1;x<w/scale;x+=1.45)if(rgba[(Math.floor(y*scale)*w+Math.floor(x*scale))*4+3]>105)pts.push([x-3,y-size*1.2]);
+ if(!pts.length)pts.push([size*.4,-size*.4]);glyphCache.set(key,pts);return pts;
+}
+function textLayout(g,text,x,y,size=12,width=208,lh=19){
+ const key=text+'|'+x+'|'+y+'|'+size;if(textCache.has(key))return textCache.get(key);
+ g.font='400 '+size+'px '+FONT;let gx=x,gy=y,arr=[];
+ for(const ch of text){let w=g.measureText(ch).width;if(gx+w>x+width&&gx>x){gy+=lh;gx=x}arr.push({ch,x:gx,y:gy});gx+=w}textCache.set(key,arr);return arr
+}
+function particleText(g,text,age,sourceX,preview){
+ const letters=textLayout(g,text,16,171,12,208,18.5);
+ letters.forEach((l,i)=>{
+  const a=preview||reduceMotion?2:age-.30-i*.052,solid=ease((a-.55)/.20);
+  if(a<0)return;
+  if(solid<1){const p=glyphDots(l.ch,12);p.forEach(([dx,dy],j)=>{
+   const r=noise(i*137+j*97+15),lag=r*.13,f=ease((a-lag)/.43);if(a<lag)return;
+   const tx=l.x+dx,ty=l.y+dy,sx=sourceX+(r-.5)*15,sy=133+r*8;
+   const x=sx+(tx-sx)*f+Math.sin(f*Math.PI)*(r-.5)*24,y=sy+(ty-sy)*f-Math.sin(f*Math.PI)*7;
+   dot(g,x,y,.43+r*.24,(.20+.72*f)*(1-solid));
+  })}
+  if(solid>0){g.globalAlpha=solid;txt(g,l.ch,l.x,l.y,12,COL.ink);g.globalAlpha=1}
+ });
+ return letters.length*.052+1.05;
+}
+function readingCopy(cards,index,follow){
+ if(index>=0){const c=cards[index];return c.name+'象征'+c.meaning+'。结合本轮问题，可以把它作为一个观察角度，留意相关情境。'}
+ return follow?'从已有牌意出发，可以先明确当下最可控的任务，避免把未发生的结果当作定论。':cards.map(c=>c.name+'：'+c.meaning).join('；')+'。把这些线索作为梳理当下选择的参考。'
+}
+function readScreen(g,cards,t,preview){
+ const index=preview?-1:readingIndex,age=preview?99:(performance.now()-readingSince)/1000,follow=round&&!preview;
+ status(g,'READING',t);label(g,follow?'追问解读':'三牌解读');
+ for(let i=0;i<3;i++){
+  const x=16+i*47,enter=preview||reduceMotion?1:ease((t-i*.13)/.55),y=62+(1-enter)*10;
+  card(g,cards[i],x,y,41,60,true);
+  if(index===i){rect(g,x-1.7,y-1.7,44.4,63.4,5,null,'#c2ceba');dot(g,x+20.5,128,1.5,1)}
+  else if(index===-1)dot(g,x+20.5,128,.65,.55);
+ }
+ const active=index===-1;
+ rect(g,165,77,59,27,5,active?'#262c24':'#131612',active?'#707c6b':'#373d34');
+ txt(g,'组合',194.5,94,11,active?COL.ink:COL.mid,'center',500);
+ line(g,16,137,224,137);
+ const heading=index===-1?'组合解读':cards[index].name+' · '+cards[index].meaning;
+ txt(g,heading,16,153,10,COL.mid);
+ let copy=readingCopy(cards,index,follow),sourceX=index===-1?120:36.5+index*47;
+ const duration=particleText(g,copy,age,sourceX,preview);
+ if(!preview&&age<duration&&!reduceMotion){
+  for(let i=0;i<22;i++){let x=16+i*3.4;dot(g,x,265,.57,.18+.56*Math.pow((Math.sin(i*.48-age*6)+1)/2,3))}
+  txt(g,'解读中',224,268,9,COL.dim,'right');
+ }else txt(g,'仅作自我探索参考',16,268,9,COL.dim);
+ footer(g,'短按  继续追问','返回  结束');
+}
+function draw(g,id,t,preview=false){
+ g.clearRect(0,0,W,H);g.fillStyle=COL.bg;g.fillRect(0,0,W,H);
+ let cards=preview?sample:drawn;
+ if(id==='idle'){status(g,'ONLINE',t);idleClock(g,t,preview);txt(g,'今天想问些什么？',120,252,12,COL.mid,'center');footer(g,'短按  查看今日','待机')}
+ else if(id==='daily'){status(g,'DAILY',t);label(g,'今日指引');txt(g,dayText,224,52,10,COL.mid,'right',400,true);axes(g,120,110);icon(g,daily,89,79,62);txt(g,'02  四叶草',120,160,16,COL.ink,'center',550);txt(g,'留意生活中的小机会。',120,182,11,COL.mid,'center');line(g,16,198,224,198);dot(g,22,217,4,1,'#b9cbb8');txt(g,'幸运色',34,220,10,COL.dim);txt(g,'雾绿',224,220,11,COL.ink,'right');txt(g,'宜',16,242,11,COL.mid);txt(g,'主动联系 · 尝试新事物',224,242,11,COL.ink,'right');txt(g,'忌',16,264,11,COL.mid);txt(g,'仓促决定',224,264,11,COL.ink,'right');footer(g,'短按  开始提问','每日一牌')}
+ else if(id==='listen'||id==='followup'){status(g,id==='followup'?'FOLLOW UP':'00:05',t);if(id==='followup'){for(let i=0;i<3;i++)card(g,cards[i],17+i*29,44,25,33,true);txt(g,'同一牌阵',224,61,10,COL.mid,'right');wrap(g,followQuestion,16,110,207,17,26,COL.ink,2)}else wrap(g,'最近的求职机会怎么样？',16,82,208,17,26,COL.ink,3);wave(g,t,mode);txt(g,'正在聆听',16,276,11,COL.ink);txt(g,'VOICE',224,276,9,COL.dim,'right',400,true);footer(g,'短按  结束录音')}
+ else if(id==='ready'){status(g,'READY',t);label(g,'本轮问题');wrap(g,question,16,80,208,16,23,COL.ink,3);for(let i=0;i<3;i++)card(g,cards[i],65+i*27,145+Math.abs(i-1)*5,55,80,false,(i-1)*.13);txt(g,'准备好，就摇一摇。',120,253,12,COL.ink,'center');footer(g,'短按 / 摇一摇  抽牌','三张牌')}
+ else if(id==='shuffle'){status(g,'SHUFFLE',t);label(g,'雷诺曼 · 三牌');for(let i=0;i<3;i++){let v=preview?.5:t;card(g,cards[i],89+Math.sin(v*5+i*2.1)*35,110+Math.cos(v*4+i)*16,60,90,false,Math.sin(v*4+i)*.24)}for(let i=0;i<30;i++){let a=i*2.399+t*.7,rr=44+(i%5)*4;dot(g,120+Math.cos(a)*rr,153+Math.sin(a)*rr,.55,.2+.55*((i%6)/5))}txt(g,'正在洗牌',120,249,14,COL.ink,'center');txt(g,'从 36 张中抽取 3 张',120,270,10,COL.mid,'center');footer(g,'短按  跳过动画')}
+ else if(id==='reveal'){status(g,'3 CARDS',t);label(g,'你的牌阵');wrap(g,question,16,77,208,13,19,COL.ink,2);for(let i=0;i<3;i++){const face=preview||i<revealed||t>(i+1)*.6;card(g,cards[i],16+i*71,111,66,94,face);txt(g,face?cards[i].meaning.split('、')[0]:'—',49+i*71,225,10,COL.mid,'center')}txt(g,'牌序已锁定',16,263,11,COL.dim);footer(g,'短按  查看解读')}
+ else if(id==='thinking'){status(g,'THINKING',t);label(g,'正在整理牌面');for(let i=0;i<3;i++)card(g,cards[i],66+i*39,64,30,42,true);ring(g,120,172,t,'think');txt(g,'解读中',120,244,15,COL.ink,'center');txt(g,'结合问题与组合牌义',120,265,10,COL.mid,'center');footer(g,'短按  查看结果')}
+ else if(id==='reading'){readScreen(g,cards,t,preview)}
+ else if(id==='offline'){status(g,'OFFLINE',t,true);for(let i=0;i<20;i++){let a=i/20*Math.PI;dot(g,120+Math.cos(a)*38,155-Math.sin(a)*38,1,.64);dot(g,120+Math.cos(a)*24,155-Math.sin(a)*24,1,.38)}line(g,91,174,149,116,'#a3a89c');txt(g,'连接中断',120,216,18,COL.ink,'center',500);txt(g,'请检查 Wi-Fi 后重试',120,239,11,COL.mid,'center');footer(g,'短按  重新连接','返回')}
+}
+function setupCanvas(c){let r=c.getBoundingClientRect();const d=Math.min(window.devicePixelRatio||1,2);let w=Math.max(1,Math.round(r.width*d)),h=Math.max(1,Math.round(r.height*d));if(c.width!==w||c.height!==h){c.width=w;c.height=h}let g=c.getContext('2d');g.setTransform(w/W,0,0,h/H,0,0);return g}
+const gallery=$('gallery');for(const [id,name] of states){let b=document.createElement('button');b.className='tile';b.dataset.id=id;b.innerHTML='<div class="mini"><canvas aria-hidden="true"></canvas></div><div class="name">'+name+'</div>';b.onclick=()=>show(id,true);gallery.append(b)}
+function renderGallery(){for(const b of gallery.children)draw(setupCanvas(b.querySelector('canvas')),b.dataset.id,1.8,true)}
+new ResizeObserver(renderGallery).observe(gallery);
+function choose(){let pool=deck.slice(),out=[];for(let i=0;i<3;i++){let idx=Math.floor(Math.random()*pool.length);out.push(pool.splice(idx,1)[0])}return out}
+const voiceDoc="<!doctype html>\n<html lang=\"zh-CN\">\n<head>\n<meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<title>OHO! · Voice interaction<\/title>\n<style>\n:root{color-scheme:dark;--ink:#ecebea;--muted:#888986;--line:#30312e;--bg:#111210}\n*{box-sizing:border-box}body{margin:0;background:#111210;color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,\"PingFang SC\",\"Microsoft YaHei\",sans-serif;min-height:100svh;display:grid;place-items:center}\nmain{width:min(920px,100%);padding:40px 30px;display:grid;grid-template-columns:minmax(280px,420px) minmax(230px,310px);gap:clamp(36px,7vw,100px);align-items:center;justify-content:center}\n.preview{width:100%;max-width:420px;margin:auto}.device{position:relative;padding:9px;background:#262824;border:1px solid #393b36;border-radius:28px;box-shadow:0 28px 70px #0007,inset 0 1px 1px #ffffff0c}\n.screen{aspect-ratio:3/4;position:relative;background:#0a0b0a;border-radius:20px;overflow:hidden;border:1px solid #373936;isolation:isolate}\ncanvas{position:absolute;inset:0;width:100%;height:100%;display:block}.head{position:absolute;left:6%;right:6%;top:5.2%;display:flex;justify-content:space-between;align-items:center;font:600 clamp(11px,2vw,17px)/1 ui-monospace,monospace;letter-spacing:-.06em}.head .brand{font-weight:800;letter-spacing:-.11em;font-size:1.4em}.clock{color:#a3a49e;display:flex;gap:7px;align-items:center;letter-spacing:0;font-variant-numeric:tabular-nums}.led{width:6px;height:6px;background:#eef0e8;border-radius:50%;box-shadow:0 0 9px #ffffff70}.screen:not(.live) .led{background:#686a63;box-shadow:none}\n.transcript{position:absolute;top:18.5%;left:7%;right:7%;height:29%;font-size:clamp(17px,3vw,27px);line-height:1.6;letter-spacing:.015em;word-break:break-all;color:#dfe0dc;font-weight:450}.transcript .spoken-accessible{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.state{position:absolute;left:7%;right:7%;bottom:11%;font-size:clamp(12px,2vw,16px);color:#c9cac4;display:flex;justify-content:space-between;align-items:center}.state span:last-child{color:#787b72;font-size:.8em}.rule{position:absolute;left:7%;right:7%;bottom:8%;border-top:1px solid #242722}\n.device-action{position:absolute;bottom:2%;left:0;right:0;text-align:center;font-size:clamp(9px,1.7vw,12px);letter-spacing:.08em;color:#777b72}\n.caption{display:flex;justify-content:space-between;margin:15px 7px 0;color:#777a73;font:11px ui-monospace,monospace;letter-spacing:.02em}\n.panel{min-width:0}.brandline{font-size:13px;letter-spacing:.15em;color:#a4a69d;margin-bottom:20px}.panel h1{font-size:clamp(32px,5vw,48px);font-weight:500;letter-spacing:-.06em;line-height:1.15;margin:0 0 12px}.sub{color:#999c93;font-size:14px;line-height:1.7;margin:0 0 30px}.section{margin:24px 0}.label{font-size:12px;color:#a2a59b;margin:0 0 10px}.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid #30332e;border-radius:9px;padding:3px;gap:4px;background:#171916}button{border:0;background:transparent;color:#b6b8b0;cursor:pointer;font:inherit;border-radius:6px;transition:background .2s,color .2s;min-height:41px}button:hover{background:#262923;color:#f0f0ef}button:focus-visible{outline:2px solid #b7bcb2;outline-offset:3px}.seg button[aria-pressed=true]{background:#343831;color:#f0f1ec}.controls{display:grid;grid-template-columns:1fr 44px;gap:8px}.primary{background:#e4e6df;color:#20231d;display:flex;align-items:center;justify-content:center;gap:9px;font-weight:600}.primary:hover{background:#fff;color:#161815}.reset{border:1px solid #353930;font-size:21px}.stopmark{width:10px;height:10px;background:currentColor;border-radius:2px}.playmark{width:0;height:0;border-top:6px solid transparent;border-bottom:6px solid transparent;border-left:10px solid currentColor}.hint{font-size:12px;color:#73776e;line-height:1.7;margin-top:12px}.statusline{border-top:1px solid #292c27;margin-top:26px;padding-top:14px;display:flex;align-items:center;justify-content:space-between;font-size:12px;color:#858980}.statusline span:last-child{color:#c3c7bd}\n@media(max-width:680px){main{grid-template-columns:1fr;gap:27px;padding:24px 20px 40px}.preview{max-width:360px}.panel{max-width:360px;width:100%;margin:auto}.panel h1{font-size:33px}.brandline{margin-bottom:8px}.sub{margin-bottom:18px}.section{margin:18px 0}.head{font-size:14px}.transcript{font-size:22px}.state{font-size:14px}.device-action{font-size:10px}}\n@media(prefers-reduced-motion:reduce){button{transition:none}}\n\nbody{display:block;min-height:0;background:#0a0b0a}main{display:block;width:100%;height:100vh;padding:0;max-width:none}.preview{width:100%;height:100%;max-width:none;margin:0}.device{height:100%;padding:0;border:0;border-radius:0;box-shadow:none;background:#0a0b0a}.screen{width:100%;height:100%;border:0;border-radius:0;aspect-ratio:auto}.panel,.caption{display:none!important}.head{font-size:clamp(10px,3.5vw,17px)}.transcript{font-size:clamp(13px,6.5vw,27px)}.state{font-size:clamp(9px,4.1vw,16px)}.device-action{font-size:clamp(8px,3.1vw,12px)}\n<\/style><\/head>\n<body><main>\n<div class=\"preview\"><div class=\"device\"><div class=\"screen live\" id=\"screen\">\n<canvas id=\"visual\" aria-hidden=\"true\"><\/canvas>\n<div class=\"head\"><div class=\"brand\">OHO!<\/div><div class=\"clock\"><i class=\"led\"><\/i><span id=\"timer\">00:00<\/span><\/div><\/div>\n<div style=\"position:absolute;top:12%;left:7%;right:7%;font-size:clamp(8px,3.1vw,12px);color:#8d9386;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">__CONTEXT__<\/div><div class=\"transcript\" id=\"transcript\" aria-live=\"polite\"><span id=\"spoken\" class=\"spoken-accessible\"><\/span><\/div>\n<div class=\"state\"><span id=\"state\">正在聆听<\/span><span id=\"secondary\">VOICE<\/span><\/div><div class=\"rule\"><\/div><div class=\"device-action\" id=\"deviceAction\">短按 · 结束录音<\/div>\n<\/div><\/div><div class=\"caption\"><span>OHO! / DISPLAY<\/span><span>240 × 320<\/span><\/div><\/div>\n<div class=\"panel\"><div class=\"brandline\">OHO! · 哦吼<\/div><h1>听见你的<br>每个念头。<\/h1><p class=\"sub\">语音交互动效预览<br>粒子随声音起伏，并聚合为转写文字。<\/p>\n<div class=\"section\"><div class=\"label\">视觉模式<\/div><div class=\"seg\"><button id=\"dots\" aria-pressed=\"true\">点阵<\/button><button id=\"ascii\" aria-pressed=\"false\">ASCII<\/button><\/div><\/div>\n<div class=\"section\"><div class=\"label\">模拟录音<\/div><div class=\"controls\"><button id=\"toggle\" class=\"primary\"><span id=\"glyph\" class=\"stopmark\"><\/span><span id=\"toggleText\">结束录音<\/span><\/button><button id=\"reset\" class=\"reset\" aria-label=\"重新播放\" title=\"重新播放\">↻<\/button><\/div><p class=\"hint\">自动演示一段问句，点击停止或重新播放。当前为模拟语音数据，不请求麦克风权限。<\/p><\/div>\n<div class=\"statusline\"><span>显示状态<\/span><span id=\"liveStatus\">Listening<\/span><\/div><\/div>\n<\/main>\n<script>\n(() => {\nconst $=id=>document.getElementById(id), c=$('visual'), ctx=c.getContext('2d');\nconst W=240,H=320, text='__QUESTION__', chars=[...text];\nlet mode='__START_MODE__', running=true, start=performance.now(), elapsed=0, stoppedAt=0, revealed=0, amp=.36;\nconst reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;\nconst rand=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453123;return x-Math.floor(x)};\nconst glyphs='.:+*#@%ox01';\nconst mask=document.createElement('canvas'), mx=mask.getContext('2d',{willReadFrequently:true});\nlet letters=[], font='', fontSize=16;\nconst clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));\nconst smooth=t=>{t=clamp(t);return t*t*(3-2*t)};\nconst bezier=(a,b,c,d,t)=>{let u=1-t;return u*u*u*a+3*u*u*t*b+3*u*t*t*c+t*t*t*d};\nfunction resize(){\n const r=c.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);\n if(!r.width||!r.height)return;\n c.width=Math.round(r.width*d);c.height=Math.round(r.height*d);ctx.setTransform(c.width/W,0,0,c.height/H,0,0);\n const style=getComputedStyle($('transcript'));fontSize=parseFloat(style.fontSize)*W/r.width;\n font=style.fontWeight+' '+fontSize+'px '+style.fontFamily;\n ctx.font=font;ctx.textBaseline='alphabetic';\n const lineH=fontSize*1.6, tracking=fontSize*.015, left=16.8, right=223.2;\n let x=left, y=H*.185+fontSize*1.02, cursor=.74;\n letters=chars.map((ch,i)=>{\n  const width=ctx.measureText(ch).width+tracking;\n  if(x+width>right){x=left;y+=lineH}\n  const gx=x, gy=y; x+=width;\n  const scale=4, mw=Math.ceil((width+6)*scale), mh=Math.ceil((fontSize*1.8)*scale);\n  mask.width=mw;mask.height=mh;mx.setTransform(scale,0,0,scale,0,0);\n  mx.font=font;mx.textBaseline='alphabetic';mx.fillStyle='#fff';\n  const baseline=fontSize*1.22;mx.fillText(ch,3,baseline);\n  const pixels=mx.getImageData(0,0,mw,mh).data;\n  let points=[];\n  // Sample only illuminated font strokes, not the letter bounding rectangle.\n  const step=1.5;\n  for(let py=1;py<mh/scale;py+=step)for(let px=1;px<mw/scale;px+=step){\n   const ix=Math.floor(px*scale),iy=Math.floor(py*scale);\n   if(pixels[(iy*mw+ix)*4+3]>100)points.push({x:gx+px-3,y:gy+py-baseline});\n  }\n  if(!points.length)points=[{x:gx+width/2,y:gy-3}];\n  // Interleave stroke points so the glyph assembles from its whole shape.\n  points=points.map((p,j)=>({...p,seed:rand(i*227+j*43+11),order:rand(i*311+j*61+2)})).sort((a,b)=>a.order-b.order);\n  const at=cursor;cursor+=.36+(/？|，|。/.test(ch)?.26:0);\n  return {ch,x:gx,y:gy,at,points};\n });\n}\nnew ResizeObserver(resize).observe(c);resize();\nfunction wavePeak(t){return 120+Math.sin((t+start/1000)*.83)*19}\nfunction drawLetters(secs){\n let committed=0;\n const cutoff=running?secs:elapsed;\n const animTime=running?secs:elapsed+Math.min(1.45,Math.max(0,(performance.now()-stoppedAt)/1000));\n ctx.font=font;ctx.textBaseline='alphabetic';\n for(let i=0;i<letters.length;i++){\n  const l=letters[i];if(l.at>cutoff)break;\n  const age=animTime-l.at;\n  const solid=reduced?smooth(age/.17):smooth((age-1.05)/.28);\n  if(!reduced&&solid<1){\n   for(let j=0;j<l.points.length;j++){\n    const p=l.points[j],seed=p.seed;\n    const delay=.20*p.order, dur=.68+.16*seed;\n    const raw=(age-delay)/dur;if(raw<0)continue;\n    const f=smooth(raw), landed=raw>=1;\n    const sx=wavePeak(l.at)+(seed-.5)*28,sy=175+seed*22;\n    // One coherent, rising ribbon; fan out only close to the target strokes.\n    const bend=(l.x-120)*.18;\n    const px=bezier(sx,sx+19+bend,p.x-22+bend,p.x,f);\n    const py=bezier(sy,sy-42,p.y+34,p.y,f);\n    const shimmer=(1-f)*Math.sin(f*Math.PI)*2.8*Math.sin(seed*35+age*11);\n    const opacity=(landed? .95 : .28+.64*Math.sin(Math.PI*.5*clamp(raw*2)))*(1-solid);\n    ctx.fillStyle='rgba(239,241,234,'+opacity+')';\n    if(mode==='ascii'&&raw<.72){ctx.font='3.2px ui-monospace,monospace';ctx.fillText(glyphs[Math.floor(seed*glyphs.length)],px+shimmer,py);}\n    else{ctx.beginPath();ctx.arc(px+shimmer,py,landed?.59:.42+seed*.25,0,Math.PI*2);ctx.fill();}\n   }\n  }\n  if(solid>0){ctx.font=font;ctx.fillStyle='rgba(223,224,220,'+solid+')';ctx.fillText(l.ch,l.x,l.y)}\n  if(solid>=1)committed=i+1;\n }\n if(committed!==revealed){revealed=committed;$('spoken').textContent=chars.slice(0,committed).join('')}\n}\nfunction render(t){\n ctx.clearRect(0,0,W,H);\n const now=t/1000; const secs=running?(t-start)/1000:elapsed;\n if(running){const phrase=Math.max(0,Math.sin(secs*1.8)*.45+.55)*(.55+.45*Math.sin(secs*8.1)**2);amp+=(Math.max(.09,phrase)-amp)*.13;if(secs>12){stop();}}\n else{amp+=(.035-amp)*.11}\n const seconds=Math.floor(secs);$('timer').textContent=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');\n const base=249,space=2.8;\n for(let col=0;col<79;col++){\n  const x=11+col*space; const u=(x-120)/102;const drift=running?Math.sin(now*.83)*.19:0;\n  const hill=Math.exp(-((u-drift)**2)/.105)*(46+amp*53);const shoulder=Math.exp(-((u+.46)**2)/.052)*(12+amp*19);\n  const ripple=running?(Math.sin(col*.35+now*7)+Math.sin(col*.62-now*4))*amp*5.3:0;\n  const ht=2+(hill+shoulder)*(running?1:.17)+ripple;\n  for(let row=0;row<Math.max(1,ht/space);row++){\n   const y=base-row*space,noise=rand(col*73+row*131+Math.floor(now*8)*.1),edge=row*space/Math.max(ht,1);\n   const v=(.18+.82*noise)*(.5+.5*edge)*(.35+.65*Math.min(1,ht/24));\n   if(mode==='dots'){ctx.fillStyle='rgba(235,238,229,'+v+')';ctx.beginPath();ctx.arc(x,y,0.35+.72*noise,0,Math.PI*2);ctx.fill();}\n   else{ctx.font='3.15px ui-monospace,monospace';ctx.fillStyle='rgba(233,236,228,'+(v*.96)+')';ctx.fillText(glyphs[Math.floor(noise*glyphs.length)],x-1,y+1);}\n  }\n }\n drawLetters(secs);\n requestAnimationFrame(render);\n}\nfunction stop(){if(!running)return;elapsed=(performance.now()-start)/1000;running=false;stoppedAt=performance.now();$('screen').classList.remove('live');$('state').textContent='录音完成';$('secondary').textContent='READY';$('deviceAction').textContent='短按 · 重新录音';$('toggleText').textContent='重新录音';$('glyph').className='playmark';$('liveStatus').textContent='Ready';parent.postMessage({type:'voiceDone'},'*');}\nfunction reset(){running=true;start=performance.now();elapsed=0;revealed=0;amp=.2;$('spoken').textContent='';$('screen').classList.add('live');$('state').textContent='正在聆听';$('secondary').textContent='VOICE';$('deviceAction').textContent='短按 · 结束录音';$('toggleText').textContent='结束录音';$('glyph').className='stopmark';$('liveStatus').textContent='Listening';}\n$('toggle').onclick=()=>running?stop():reset();$('reset').onclick=reset;\nfor(const name of ['dots','ascii'])$(name).onclick=()=>{mode=name;$('dots').setAttribute('aria-pressed',String(name==='dots'));$('ascii').setAttribute('aria-pressed',String(name==='ascii'))};\nwindow.addEventListener('message',e=>{if(e.source!==parent)return;if(e.data?.type==='stop'){if(running)stop();else parent.postMessage({type:'voiceDone'},'*')}if(e.data?.type==='mode'&&['dots','ascii'].includes(e.data.mode))mode=e.data.mode;});\nrequestAnimationFrame(render);\n})();\n<\/script><\/body><\/html>\n";
+function show(id,direct=false){
+ if(!states.some(s=>s[0]===id))return;
+ if(id==='offline'&&state!=='offline')offlineFrom=state;
+ if(direct&&id==='reveal')revealed=3;
+ if(id==='idle'){round=0;drawn=sample.slice();revealed=3;clockState.date='';clockState.time='';clockState.oldDate='';clockState.oldTime=''}
+ if(id==='reading'){readingIndex=-1;readingSince=performance.now()}
+ if(id==='followup'&&round===0&&direct)round=1;
+ state=id;started=performance.now();voiceFinished=false;
+ const data=states.find(s=>s[0]===id);$('title').textContent=data[1];$('description').textContent=data[2];$('primary').textContent=data[3];
+ $('shake').disabled=!['ready','shuffle','reading'].includes(id);$('shake').textContent=id==='reading'?'切换牌义':'模拟摇一摇';$('liveCanvas').style.cursor=id==='reading'?'pointer':'default';$('back').textContent=id==='idle'?'模拟断网':'返回首页';
+ for(const b of gallery.children)b.classList.toggle('active',b.dataset.id===id);
+ const voice=id==='listen'||id==='followup';voiceFrame.hidden=!voice;$('liveCanvas').hidden=voice;
+ if(voice){voiceFrame.srcdoc=voiceDoc.replaceAll('__QUESTION__',id==='followup'?followQuestion:question+'帮我抽三张牌看看。').replaceAll('__START_MODE__',mode).replaceAll('__CONTEXT__',id==='followup'?'同一牌阵 · '+drawn.map(c=>c.name).join(' / '):'');}else voiceFrame.removeAttribute('srcdoc');
+}
+function beginDraw(){drawn=choose();revealed=0;round=0;show('shuffle')}
+function next(){
+ switch(state){case'idle':show('daily');break;case'daily':show('listen');break;
+ case'listen':case'followup':if(!voiceFinished){voiceFrame.contentWindow?.postMessage({type:'stop'},'*');return}if(state==='followup'){round++;show('thinking')}else show('ready');break;
+ case'ready':beginDraw();break;case'shuffle':revealed=3;show('reveal');break;case'reveal':show('thinking');break;
+ case'thinking':show('reading');break;case'reading':show('followup');break;case'offline':show(offlineFrom==='offline'?'idle':offlineFrom);break}
+}
+$('primary').onclick=next;$('back').onclick=()=>state==='idle'?show('offline'):show('idle');function selectReading(index){if(state!=='reading'||index===readingIndex)return;readingIndex=index;readingSince=performance.now()}
+$('shake').onclick=()=>{if(state==='ready')beginDraw();else if(state==='shuffle'){revealed=3;show('reveal')}else if(state==='reading')selectReading(readingIndex===2?-1:readingIndex+1)};
+$('liveCanvas').addEventListener('click',e=>{if(state!=='reading')return;const r=$('liveCanvas').getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height;if(y>=57&&y<=133){if(x>=165&&x<=224)selectReading(-1);else for(let i=0;i<3;i++)if(x>=14+i*47&&x<=59+i*47){selectReading(i);break}}});
+window.addEventListener('message',e=>{if(e.source!==voiceFrame.contentWindow||!['listen','followup'].includes(state))return;if(e.data?.type==='voiceDone'){voiceFinished=true;$('primary').textContent=state==='followup'?'提交追问':'确认问题'}});
+for(const m of ['dots','ascii'])$(m).onclick=()=>{mode=m;$('dots').setAttribute('aria-pressed',String(m==='dots'));$('ascii').setAttribute('aria-pressed',String(m==='ascii'));voiceFrame.contentWindow?.postMessage({type:'mode',mode:m},'*');renderGallery()};
+function frame(t){let seconds=(t-started)/1000;if(state==='shuffle'&&seconds>2.5)show('reveal');else if(state==='thinking'&&seconds>2.8)show('reading');if(!['listen','followup'].includes(state))draw(setupCanvas($('liveCanvas')),state,seconds);requestAnimationFrame(frame)}
+show('idle');renderGallery();requestAnimationFrame(frame);
+</script></body></html>
